@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FocusHub Studio — Suite de Productividad</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Overlay móvil -->
+    <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
+
+    <!-- Barra lateral -->
+    <aside id="sidebar" class="sidebar" aria-label="Navegación principal">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">FH</div>
+        <div>
+          <h1 class="brand-title">FocusHub</h1>
+          <span class="brand-sub">Suite Todo-en-Uno</span>
+        </div>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="Cerrar menú">✕</button>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">◈</span><span>Resumen</span>
+        </button>
+        <div class="nav-section">Organización</div>
+        <button class="nav-item" data-view="kanban">
+          <span class="nav-icon">▦</span><span>Tablero Kanban</span>
+        </button>
+        <button class="nav-item" data-view="tracker">
+          <span class="nav-icon">✓</span><span>Tracker de Hábitos</span>
+        </button>
+        <button class="nav-item" data-view="flashcards">
+          <span class="nav-icon">❐</span><span>Flashcards</span>
+        </button>
+        <div class="nav-section">Enfoque y Utilidades</div>
+        <button class="nav-item" data-view="pomodoro">
+          <span class="nav-icon">◷</span><span>Reloj Pomodoro</span>
+        </button>
+        <button class="nav-item" data-view="noise">
+          <span class="nav-icon">〰</span><span>Ruido Marrón</span>
+        </button>
+        <button class="nav-item" data-view="qr">
+          <span class="nav-icon">⊞</span><span>Generador QR</span>
+        </button>
+      </nav>
+
+      <!-- Mini controles persistentes -->
+      <div class="sidebar-widgets">
+        <div class="mini-widget">
+          <div class="mini-widget-info">
+            <span class="mini-label">Pomodoro</span>
+            <strong id="miniPomoTime">25:00</strong>
+          </div>
+          <button id="miniPomoToggle" class="btn-chip" title="Iniciar / Pausar Pomodoro">▶</button>
+        </div>
+        <div class="mini-widget">
+          <div class="mini-widget-info">
+            <span class="mini-label">Ruido Marrón</span>
+            <strong id="miniNoiseStatus">Apagado</strong>
+          </div>
+          <button id="miniNoiseToggle" class="btn-chip" title="Reproducir / Pausar Ruido">▶</button>
+        </div>
+      </div>
+
+      <!-- Acciones de sistema -->
+      <div class="sidebar-footer">
+        <button id="themeToggleBtn" class="btn btn-ghost btn-sm" title="Cambiar tema">☀ Modo Claro</button>
+        <div class="backup-row">
+          <button id="exportDataBtn" class="btn btn-ghost btn-sm">Exportar JSON</button>
+          <label class="btn btn-ghost btn-sm file-label">
+            Importar
+            <input type="file" id="importDataInput" accept="application/json" hidden />
+          </label>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Contenido principal -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="openSidebarBtn" class="icon-btn mobile-only" aria-label="Abrir menú">☰</button>
+          <div>
+            <h2 id="viewTitle" class="view-title">Resumen General</h2>
+            <p id="viewSubtitle" class="view-subtitle">Tu centro de mando diario</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span id="todayDateBadge" class="date-badge"></span>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- ===================== DASHBOARD ===================== -->
+        <section id="view-dashboard" class="view active">
+          <div class="stats-grid">
+            <article class="stat-card" data-goto="kanban">
+              <span class="stat-label">Tareas pendientes</span>
+              <strong id="dashKanbanCount" class="stat-value">0</strong>
+              <span id="dashKanbanSub" class="stat-meta">0 completadas</span>
+            </article>
+            <article class="stat-card" data-goto="tracker">
+              <span class="stat-label">Hábitos hoy</span>
+              <strong id="dashHabitsCount" class="stat-value">0/0</strong>
+              <span id="dashHabitsSub" class="stat-meta">0% completado</span>
+            </article>
+            <article class="stat-card" data-goto="flashcards">
+              <span class="stat-label">Flashcards</span>
+              <strong id="dashCardsCount" class="stat-value">0</strong>
+              <span id="dashCardsSub" class="stat-meta">0 dominadas</span>
+            </article>
+            <article class="stat-card" data-goto="pomodoro">
+              <span class="stat-label">Pomodoros hoy</span>
+              <strong id="dashPomoCount" class="stat-value">0</strong>
+              <span id="dashPomoSub" class="stat-meta">0 min de enfoque</span>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3>Accesos rápidos</h3>
+              </div>
+              <div class="quick-actions">
+                <button class="quick-btn" data-goto="kanban"><strong>▦ Kanban</strong><span>Organiza tus tareas por columnas</span></button>
+                <button class="quick-btn" data-goto="tracker"><strong>✓ Hábitos</strong><span>Marca tu progreso diario y rachas</span></button>
+                <button class="quick-btn" data-goto="flashcards"><strong>❐ Flashcards</strong><span>Repasa con tarjetas 3D</span></button>
+                <button class="quick-btn" data-goto="pomodoro"><strong>◷ Pomodoro</strong><span>Sesiones cronometradas de enfoque</span></button>
+                <button class="quick-btn" data-goto="noise"><strong>〰 Ruido Marrón</strong><span>Audio generativo para concentrarte</span></button>
+                <button class="quick-btn" data-goto="qr"><strong>⊞ Código QR</strong><span>Crea QR en PNG y SVG sin internet</span></button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3>Atajos y trucos</h3>
+              </div>
+              <ul class="tips-list">
+                <li><strong>Sincronización total:</strong> En <em>Ruido Marrón</em> puedes activar el modo automático para que suene solo durante los bloques de enfoque del Pomodoro.</li>
+                <li><strong>Enlaza tareas:</strong> Selecciona cualquier tarea de tu <em>Kanban</em> dentro del Pomodoro para trabajar enfocado en un objetivo concreto.</li>
+                <li><strong>Estudio rápido:</strong> En <em>Flashcards</em> usa <kbd>Espacio</kbd> para girar la tarjeta y las teclas <kbd>1</kbd>, <kbd>2</kbd> o <kbd>3</kbd> para calificarla.</li>
+                <li><strong>Privacidad 100% local:</strong> Todo se guarda en tu navegador. Usa <em>Exportar JSON</em> para crear copias de seguridad cuando quieras.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== KANBAN ===================== -->
+        <section id="view-kanban" class="view">
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <input type="search" id="kanbanSearch" class="input" placeholder="Buscar tarea o etiqueta..." />
+              <select id="kanbanPriorityFilter" class="select">
+                <option value="all">Todas las prioridades</option>
+                <option value="alta">Prioridad Alta</option>
+                <option value="media">Prioridad Media</option>
+                <option value="baja">Prioridad Baja</option>
+              </select>
+            </div>
+            <button id="addTaskBtn" class="btn btn-primary">+ Nueva tarea</button>
+          </div>
+
+          <div class="kanban-board">
+            <div class="kanban-column" data-status="todo">
+              <div class="kanban-col-header">
+                <h3><span class="dot dot-todo"></span>Por hacer</h3>
+                <span class="badge" id="count-todo">0</span>
+              </div>
+              <div class="kanban-list" id="col-todo" data-status="todo"></div>
+            </div>
+
+            <div class="kanban-column" data-status="doing">
+              <div class="kanban-col-header">
+                <h3><span class="dot dot-doing"></span>En progreso</h3>
+                <span class="badge" id="count-doing">0</span>
+              </div>
+              <div class="kanban-list" id="col-doing" data-status="doing"></div>
+            </div>
+
+            <div class="kanban-column" data-status="done">
+              <div class="kanban-col-header">
+                <h3><span class="dot dot-done"></span>Completado</h3>
+                <span class="badge" id="count-done">0</span>
+              </div>
+              <div class="kanban-list" id="col-done" data-status="done"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== TRACKER DE HÁBITOS ===================== -->
+        <section id="view-tracker" class="view">
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <button id="prevMonthBtn" class="btn btn-ghost">←</button>
+              <h3 id="trackerMonthLabel" class="month-label"></h3>
+              <button id="nextMonthBtn" class="btn btn-ghost">→</button>
+            </div>
+            <form id="addHabitForm" class="inline-form">
+              <input type="text" id="habitEmojiInput" class="input input-emoji" value="🔥" maxlength="4" aria-label="Emoji" />
+              <input type="text" id="habitNameInput" class="input" placeholder="Nuevo hábito (ej. Leer 20 min)..." required />
+              <input type="color" id="habitColorInput" class="color-picker" value="#6366f1" aria-label="Color" />
+              <button type="submit" class="btn btn-primary">+ Añadir</button>
+            </form>
+          </div>
+
+          <div class="card tracker-today-card">
+            <div class="card-header">
+              <h3>Checklist rápido de hoy</h3>
+              <span id="trackerTodayPercent" class="badge">0%</span>
+            </div>
+            <div class="progress-track"><div id="trackerTodayBar" class="progress-fill"></div></div>
+            <div id="trackerTodayChips" class="today-chips"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Calendario mensual</h3>
+              <span class="muted-text">Haz clic en cualquier día para marcar o desmarcar</span>
+            </div>
+            <div class="tracker-table-wrap">
+              <table class="tracker-table" id="trackerTable"></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== FLASHCARDS ===================== -->
+        <section id="view-flashcards" class="view">
+          <div class="flashcards-layout">
+            <aside class="card decks-panel">
+              <div class="card-header">
+                <h3>Mazos</h3>
+                <button id="newDeckBtn" class="btn btn-primary btn-sm">+ Mazo</button>
+              </div>
+              <div id="deckList" class="deck-list"></div>
+            </aside>
+
+            <div class="flashcards-stage">
+              <div class="card">
+                <div class="toolbar">
+                  <div>
+                    <h3 id="currentDeckTitle">Selecciona un mazo</h3>
+                    <span id="deckStatsLabel" class="muted-text"></span>
+                  </div>
+                  <div class="toolbar-group">
+                    <button id="toggleFlashModeBtn" class="btn btn-ghost btn-sm">Gestionar tarjetas</button>
+                    <button id="shuffleCardsBtn" class="btn btn-ghost btn-sm">Mezclar</button>
+                    <button id="newCardBtn" class="btn btn-primary btn-sm">+ Tarjeta</button>
+                  </div>
+                </div>
+
+                <!-- Modo Estudio -->
+                <div id="flashStudyView">
+                  <div class="progress-track">
+                    <div id="studyProgressBar" class="progress-fill"></div>
+                  </div>
+                  <div class="study-meta">
+                    <span id="studyCounter">0 / 0</span>
+                    <label class="checkbox-label">
+                      <input type="checkbox" id="onlyReviewCheckbox" />
+                      Solo por repasar
+                    </label>
+                  </div>
+
+                  <div id="flashcardScene" class="flashcard-scene" tabindex="0" role="button" aria-label="Voltear tarjeta">
+                    <div id="flashcardInner" class="flashcard-inner">
+                      <div class="flashcard-face flashcard-front">
+                        <span class="card-side-tag">PREGUNTA</span>
+                        <p id="cardFrontText" class="card-text"></p>
+                        <span class="card-hint">Haz clic o pulsa Espacio para ver la respuesta</span>
+                      </div>
+                      <div class="flashcard-face flashcard-back">
+                        <span class="card-side-tag">RESPUESTA</span>
+                        <p id="cardBackText" class="card-text"></p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="study-controls">
+                    <button class="btn btn-danger" data-rate="review">1 · Repasar</button>
+                    <button class="btn btn-warning" data-rate="good">2 · Bien</button>
+                    <button class="btn btn-success" data-rate="mastered">3 · Dominada</button>
+                  </div>
+                </div>
+
+                <!-- Modo Gestión -->
+                <div id="flashManageView" class="hidden">
+                  <div id="cardsManageList" class="cards-manage-list"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== POMODORO ===================== -->
+        <section id="view-pomodoro" class="view">
+          <div class="pomo-layout">
+            <div class="card pomo-main-card">
+              <div class="pomo-tabs">
+                <button class="pomo-tab active" data-mode="focus">Enfoque</button>
+                <button class="pomo-tab" data-mode="short">Descanso corto</button>
+                <button class="pomo-tab" data-mode="long">Descanso largo</button>
+              </div>
+
+              <div class="pomo-ring-wrap">
+                <svg class="pomo-svg" viewBox="0 0 220 220">
+                  <circle class="pomo-bg-circle" cx="110" cy="110" r="98" />
+                  <circle id="pomoProgressCircle" class="pomo-fg-circle" cx="110" cy="110" r="98" />
+                </svg>
+                <div class="pomo-time-display">
+                  <span id="pomoTimeText">25:00</span>
+                  <small id="pomoModeLabel">Sesión de enfoque</small>
+                </div>
+              </div>
+
+              <div class="pomo-controls">
+                <button id="pomoStartBtn" class="btn btn-primary btn-lg">Iniciar</button>
+                <button id="pomoResetBtn" class="btn btn-ghost">Reiniciar</button>
+                <button id="pomoSkipBtn" class="btn btn-ghost">Saltar ⏭</button>
+              </div>
+
+              <div class="pomo-task-box">
+                <label for="pomoTaskSelect">Tarea enfocada (desde Kanban):</label>
+                <select id="pomoTaskSelect" class="select">
+                  <option value="">— Sin tarea enlazada —</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="pomo-side">
+              <div class="card">
+                <h3>Estadísticas de hoy</h3>
+                <div class="pomo-stats-row">
+                  <div>
+                    <strong id="pomoTodaySessions">0</strong>
+                    <span>Sesiones</span>
+                  </div>
+                  <div>
+                    <strong id="pomoTodayMinutes">0 min</strong>
+                    <span>Enfoque total</span>
+                  </div>
+                  <div>
+                    <strong id="pomoCyclePos">1 / 4</strong>
+                    <span>Ciclo actual</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <h3>Configuración</h3>
+                <div class="form-grid">
+                  <label>Enfoque (min)
+                    <input type="number" id="cfgFocusMin" class="input" min="1" max="120" value="25" />
+                  </label>
+                  <label>Descanso corto (min)
+                    <input type="number" id="cfgShortMin" class="input" min="1" max="60" value="5" />
+                  </label>
+                  <label>Descanso largo (min)
+                    <input type="number" id="cfgLongMin" class="input" min="1" max="60" value="15" />
+                  </label>
+                  <label>Ciclos hasta largo
+                    <input type="number" id="cfgCycles" class="input" min="2" max="8" value="4" />
+                  </label>
+                </div>
+                <label class="checkbox-label mt-sm">
+                  <input type="checkbox" id="cfgAutoStart" />
+                  Iniciar siguiente bloque automáticamente
+                </label>
+                <button id="savePomoCfgBtn" class="btn btn-primary btn-sm mt-sm">Guardar ajustes</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== RUIDO MARRÓN ===================== -->
+        <section id="view-noise" class="view">
+          <div class="noise-layout">
+            <div class="card noise-visualizer-card">
+              <div class="card-header">
+                <div>
+                  <h3>Motor de Audio Generativo</h3>
+                  <p class="muted-text">Síntesis en tiempo real mediante Web Audio API (sin archivos ni cortes)</p>
+                </div>
+                <span id="noiseLiveBadge" class="badge">En pausa</span>
+              </div>
+
+              <canvas id="noiseCanvas" class="noise-canvas" width="700" height="190"></canvas>
+
+              <div class="noise-play-row">
+                <button id="noisePlayBtn" class="btn btn-primary btn-lg">▶ Reproducir Ruido Marrón</button>
+                <span id="noiseSleepCountdown" class="muted-text"></span>
+              </div>
+            </div>
+
+            <div class="card noise-controls-card">
+              <h3>Controles de sonido</h3>
+
+              <div class="control-block">
+                <label>Tipo de ruido</label>
+                <div class="segmented" id="noiseTypeGroup">
+                  <button class="seg-btn active" data-type="brown">Marrón (Profundo)</button>
+                  <button class="seg-btn" data-type="pink">Rosa (Equilibrado)</button>
+                  <button class="seg-btn" data-type="white">Blanco (Brillante)</button>
+                </div>
+              </div>
+
+              <div class="control-block">
+                <div class="slider-header">
+                  <label for="noiseVolume">Volumen maestro</label>
+                  <strong id="noiseVolumeVal">45%</strong>
+                </div>
+                <input type="range" id="noiseVolume" min="0" max="100" value="45" />
+              </div>
+
+              <div class="control-block">
+                <div class="slider-header">
+                  <label for="noiseFilter">Calidez (Filtro paso-bajo)</label>
+                  <strong id="noiseFilterVal">650 Hz</strong>
+                </div>
+                <input type="range" id="noiseFilter" min="150" max="3500" step="10" value="650" />
+                <small class="muted-text">Valores bajos = sonido más grave y cálido tipo lluvia lejana o cabina</small>
+              </div>
+
+              <div class="control-block">
+                <label for="noiseSleepSelect">Temporizador de apagado</label>
+                <select id="noiseSleepSelect" class="select">
+                  <option value="0">Sin límite</option>
+                  <option value="15">15 minutos</option>
+                  <option value="30">30 minutos</option>
+                  <option value="45">45 minutos</option>
+                  <option value="60">60 minutos</option>
+                </select>
+              </div>
+
+              <label class="checkbox-label mt-sm">
+                <input type="checkbox" id="noiseSyncPomodoro" />
+                Activar automáticamente durante el enfoque del Pomodoro
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== GENERADOR QR ===================== -->
+        <section id="view-qr" class="view">
+          <div class="qr-layout">
+            <div class="card">
+              <div class="pomo-tabs" id="qrModeTabs">
+                <button class="pomo-tab active" data-qrmode="text">Texto / URL</button>
+                <button class="pomo-tab" data-qrmode="wifi">Wi-Fi</button>
+                <button class="pomo-tab" data-qrmode="whatsapp">WhatsApp</button>
+                <button class="pomo-tab" data-qrmode="email">Email</button>
+              </div>
+
+              <div id="qrFields-text" class="qr-fields">
+                <label>URL o texto
+                  <textarea id="qrTextInput" class="textarea" rows="3" placeholder="https://tu-usuario.github.io">https://github.com</textarea>
+                </label>
+              </div>
+
+              <div id="qrFields-wifi" class="qr-fields hidden">
+                <label>Nombre de la red (SSID)
+                  <input type="text" id="qrWifiSsid" class="input" placeholder="MiRed_5G" />
+                </label>
+                <label>Contraseña
+                  <input type="text" id="qrWifiPass" class="input" placeholder="Clave segura" />
+                </label>
+                <label>Seguridad
+                  <select id="qrWifiSec" class="select">
+                    <option value="WPA">WPA / WPA2 / WPA3</option>
+                    <option value="WEP">WEP</option>
+                    <option value="nopass">Abierta (sin clave)</option>
+                  </select>
+                </label>
+              </div>
+
+              <div id="qrFields-whatsapp" class="qr-fields hidden">
+                <label>Teléfono (con prefijo país, sin +)
+                  <input type="text" id="qrWaPhone" class="input" placeholder="34600112233" />
+                </label>
+                <label>Mensaje inicial (opcional)
+                  <textarea id="qrWaMsg" class="textarea" rows="2" placeholder="¡Hola! Te escribo desde..."></textarea>
+                </label>
+              </div>
+
+              <div id="qrFields-email" class="qr-fields hidden">
+                <label>Destinatario
+                  <input type="email" id="qrMailTo" class="input" placeholder="hola@ejemplo.com" />
+                </label>
+                <label>Asunto
+                  <input type="text" id="qrMailSubj" class="input" placeholder="Consulta" />
+                </label>
+                <label>Mensaje
+                  <textarea id="qrMailBody" class="textarea" rows="2"></textarea>
+                </label>
+              </div>
+
+              <hr class="divider" />
+
+              <div class="form-grid">
+                <label>Color del código
+                  <input type="color" id="qrFgColor" class="color-picker full-color" value="#111827" />
+                </label>
+                <label>Color de fondo
+                  <input type="color" id="qrBgColor" class="color-picker full-color" value="#ffffff" />
+                </label>
+                <label>Corrección de errores
+                  <select id="qrEcLevel" class="select">
+                    <option value="L">Baja (L · 7%)</option>
+                    <option value="M" selected>Media (M · 15%)</option>
+                    <option value="Q">Alta (Q · 25%)</option>
+                    <option value="H">Máxima (H · 30%)</option>
+                  </select>
+                </label>
+                <label>Tamaño exportación (px)
+                  <select id="qrSizeSelect" class="select">
+                    <option value="320">320 × 320</option>
+                    <option value="512" selected>512 × 512</option>
+                    <option value="1024">1024 × 1024</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <div class="card qr-preview-card">
+              <h3>Vista previa</h3>
+              <div class="qr-canvas-box">
+                <canvas id="qrCanvas" width="320" height="320"></canvas>
+              </div>
+              <p id="qrInfoLabel" class="muted-text"></p>
+              <div class="qr-actions">
+                <button id="downloadQrPng" class="btn btn-primary">Descargar PNG</button>
+                <button id="downloadQrSvg" class="btn btn-ghost">Descargar SVG</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL TAREA KANBAN ===================== -->
+  <div id="taskModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+    <div class="modal-backdrop" data-close-modal="taskModal"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="taskModalTitle">Nueva tarea</h3>
+        <button class="icon-btn" data-close-modal="taskModal">✕</button>
+      </div>
+      <form id="taskForm" class="modal-body">
+        <input type="hidden" id="taskIdInput" />
+        <label>Título
+          <input type="text" id="taskTitleInput" class="input" required placeholder="Ej. Publicar portafolio en GitHub Pages" />
+        </label>
+        <label>Descripción
+          <textarea id="taskDescInput" class="textarea" rows="3" placeholder="Detalles opcionales..."></textarea>
+        </label>
+        <div class="form-grid">
+          <label>Columna
+            <select id="taskStatusInput" class="select">
+              <option value="todo">Por hacer</option>
+              <option value="doing">En progreso</option>
+              <option value="done">Completado</option>
+            </select>
+          </label>
+          <label>Prioridad
+            <select id="taskPriorityInput" class="select">
+              <option value="alta">Alta</option>
+              <option value="media" selected>Media</option>
+              <option value="baja">Baja</option>
+            </select>
+          </label>
+          <label>Etiqueta
+            <input type="text" id="taskTagInput" class="input" placeholder="Trabajo, Estudio..." />
+          </label>
+          <label>Fecha límite
+            <input type="date" id="taskDueInput" class="input" />
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="taskModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar tarea</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL FLASHCARD ===================== -->
+  <div id="cardModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="cardModalTitle">
+    <div class="modal-backdrop" data-close-modal="cardModal"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="cardModalTitle">Nueva tarjeta</h3>
+        <button class="icon-btn" data-close-modal="cardModal">✕</button>
+      </div>
+      <form id="cardForm" class="modal-body">
+        <input type="hidden" id="editCardId" />
+        <label>Pregunta / Anverso
+          <textarea id="cardFrontInput" class="textarea" rows="3" required placeholder="¿Qué hace localStorage?"></textarea>
+        </label>
+        <label>Respuesta / Reverso
+          <textarea id="cardBackInput" class="textarea" rows="3" required placeholder="Permite guardar datos clave-valor de forma persistente en el navegador."></textarea>
+        </label>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="cardModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar tarjeta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Contenedor de notificaciones -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Scripts ordenados (funciona tanto en GitHub Pages como en local sin CORS) -->
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/lib/qrcode.js"></script>
+  <script defer src="js/modules/kanban.js"></script>
+  <script defer src="js/modules/tracker.js"></script>
+  <script defer src="js/modules/flashcards.js"></script>
+  <script defer src="js/modules/pomodoro.js"></script>
+  <script defer src="js/modules/brownNoise.js"></script>
+  <script defer src="js/modules/qrGenerator.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
